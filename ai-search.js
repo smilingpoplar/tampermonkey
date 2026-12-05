@@ -1,12 +1,12 @@
 // ==UserScript==
-// @name         给AI搜索网站添加q查询参数，支持deepseek,智谱glm,kimi,minimax,小米mimo,阿里qwen,字节豆包,腾讯元宝,知乎直答,gemini
+// @name         给AI搜索网站添加q查询参数，支持deepseek,智谱glm,kimi,minimax,小米mimo,阿里qwen,字节豆包,腾讯元宝,知乎直答,gemini,grok
 // @namespace    http://tampermonkey.net/
-// @version      2026.10.9
-// @description  从URL中提取q查询参数，填入对话框，提交搜索。deepseek：chat.deepseek.com/?q={query}，智谱glm：chatglm.cn/?q={query}或chat.z.ai/?q={query}，kimi：www.kimi.com/?q={query}，minimax：agent.minimax.cn/?q={query}，小米mimo：aistudio.xiaomimimo.com/#/c?q={query}，阿里qwen：chat.qwen.ai/?q={query}或www.qianwen.com/?q={query}，字节豆包：www.doubao.com/?q={query}，腾讯元宝：yuanbao.tencent.com/?q={query}，知乎直答：zhida.zhihu.com/?q={query}，gemini：gemini.google.com/?q={query}。
+// @version      2026.12.6
+// @description  从URL中提取q查询参数，填入对话框，提交搜索。deepseek：chat.deepseek.com/?q={query}，智谱glm：chatglm.cn/?q={query}或zchat.z.ai/?q={query}，kimi：www.kimi.com/?q={query}，minimax：agent.minimax.cn/?q={query}，小米mimo：aistudio.xiaomimimo.com/#/c?q={query}，阿里qwen：chat.qwen.ai/?q={query}或www.qianwen.com/?q={query}，字节豆包：www.doubao.com/?q={query}，腾讯元宝：yuanbao.tencent.com/?q={query}，知乎直答：zhida.zhihu.com/?q={query}，gemini：gemini.google.com/?q={query}，grok：grok.com/?q={query}。
 // @author       smilingpoplar
 // @match        https://chat.deepseek.com/*
 // @match        https://chatglm.cn/*
-// @match        https://chat.z.ai/*
+// @match        https://zchat.z.ai/*
 // @match        https://www.kimi.com/*
 // @match        https://agent.minimax.cn/*
 // @match        https://aistudio.xiaomimimo.com/*
@@ -15,6 +15,7 @@
 // @match        https://yuanbao.tencent.com/*
 // @match        https://zhida.zhihu.com/*
 // @match        https://gemini.google.com/*
+// @match        https://grok.com/*
 // @run-at       document-start
 // @license      MIT
 // ==/UserScript==
@@ -91,6 +92,7 @@
                 code: "Enter",
                 keyCode: 13,
                 which: 13,
+                nativeEvent: { isComposing: false },
                 preventDefault: () => { },
                 stopPropagation: () => { },
             });
@@ -111,7 +113,7 @@
             selector: 'textarea',
             simulateInput: simulateInput.value
         },
-        'chat.z.ai': {
+        'zchat.z.ai': {
             selector: 'textarea'
         },
         'www.kimi.com': {
@@ -122,10 +124,18 @@
             selector: 'textarea'
         },
         'chat.qwen.ai': {
-            selector: 'textarea'
+            selector: 'textarea',
+            simulateInput: simulateInput.insertText,
+            simulateEnter: async (elem) => {
+                for (let i = 0; i < 40; i++) {
+                    await delay(300);
+                    if (!elem.value.trim()) return;
+                    simulateEnter.react(elem);
+                }
+            }
         },
         'www.doubao.com': {
-            selector: 'textarea'
+            simulateInput: simulateInput.insertText
         },
         'zhida.zhihu.com': {
             simulateInput: simulateInput.insertText,
